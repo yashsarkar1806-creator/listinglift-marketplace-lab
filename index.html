@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ListingLift: marketplace listing optimiser for DTC sellers (fictional startup demo)</title>
+  <meta name="description" content="ListingLift scores Amazon and Flipkart listings, finds the search terms competitors use that you don't, checks price position and ranks fixes by illustrative conversion upside. Fictional startup, synthetic demo data.">
+  <meta property="og:title" content="ListingLift: fix the listings that leak sales">
+  <meta property="og:description" content="Listing quality score, search-term gaps vs competitors, price position and a prioritised fix list. Live in-browser demo on synthetic data.">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="styles.css">
+  <script>window.dataLayer = window.dataLayer || [];</script>
+</head>
+<body>
+  <header class="nav">
+    <a class="logo" href="#top">Listing<span>Lift</span></a>
+    <nav>
+      <a href="#how">How it works</a><a href="#demo">Live demo</a><a href="#pricing">Pricing</a>
+      <a class="btn small" href="#waitlist" data-cta="nav_waitlist">Join waitlist</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Fictional startup concept · portfolio demo</p>
+        <h1>Your listings are your shelf. Find the ones losing sales.</h1>
+        <p class="lede">ListingLift audits every Amazon and Flipkart listing a D2C brand runs in India and Australia. You get a quality score, the search terms competitors use that you don't, a price-position check, and a fix list ranked by estimated sales upside, so a two-person team knows what to fix first on Monday.</p>
+        <div class="cta-row">
+          <a class="btn" href="#demo" data-cta="hero_demo">Try the live demo</a>
+          <a class="btn ghost" href="#waitlist" data-cta="hero_waitlist">Join the waitlist</a>
+        </div>
+        <ul class="hero-points">
+          <li>Runs in your browser. Your CSV is never uploaded</li>
+          <li>Amazon.in · Flipkart · Amazon.com.au rules of thumb</li>
+          <li>Optional on-device AI for semantic keyword matching</li>
+        </ul>
+      </div>
+      <div class="hero-card" aria-hidden="true">
+        <div class="hc-row"><span>SL-OIL-100-FK · Flipkart</span><b class="grade D">D · 30</b></div>
+        <div class="hc-bar"><i style="width:30%"></i></div>
+        <ol>
+          <li><b>Keywords:</b> add "hair fall control", "coconut oil"</li>
+          <li><b>Images:</b> 2 of 6. Add lifestyle and infographic</li>
+          <li><b>Attributes:</b> fill 7 missing for filters</li>
+        </ol>
+        <p class="hc-foot">Illustrative upside: +32% conversion · synthetic example</p>
+      </div>
+    </section>
+
+    <section id="how" class="alt">
+      <h2>How it works</h2>
+      <div class="grid3">
+        <div class="card"><h3>1 · Upload</h3><p>Export your listings and paste in top competitors for each category, or start with the sample catalogue. Columns are auto-detected (ASIN/FSN, title, bullets, images, reviews, price, sessions).</p></div>
+        <div class="card"><h3>2 · Score & compare</h3><p>An eight-part quality score (title, keyword coverage, attributes, images, bullets, A+ content, reviews, rating) plus search-term gaps and a price index against peer listings.</p></div>
+        <div class="card"><h3>3 · Fix in order</h3><p>Every fix comes with an effort level and an illustrative conversion and revenue upside. Sort by upside ÷ effort, export the list, and brief your catalogue team.</p></div>
+      </div>
+    </section>
+
+    <section id="demo" class="demo">
+      <div class="demo-head">
+        <h2>Live demo</h2>
+        <p class="note"><b>Synthetic data.</b> "Sutra Living" and every competitor brand are fictional. Upside figures come from an <b>illustrative model</b> with assumed uplift factors. They are not measured results.</p>
+      </div>
+      <div class="controls">
+        <button class="btn" id="loadDemo">Load sample catalogue</button>
+        <label class="file">Own listings CSV <input type="file" id="ownFile" accept=".csv,text/csv"></label>
+        <label class="file">Competitor CSV <input type="file" id="compFile" accept=".csv,text/csv"></label>
+        <a href="data/listings-template.csv" download data-cta="template_listings">Listings template</a>
+        <a href="data/competitors-template.csv" download data-cta="template_competitors">Competitor template</a>
+      </div>
+      <div class="controls">
+        <label>Competitor term share ≥ <output id="shareOut">34%</output> <input type="range" id="minShare" min="0.2" max="0.8" step="0.02" value="0.34"></label>
+        <label>Gap source <select id="source"><option value="titles">Competitor titles</option><option value="all">Titles + bullets</option></select></label>
+        <label class="toggle"><input type="checkbox" id="aiToggle"> Semantic match (AI, ~23 MB one-time download)</label>
+        <label>Similarity ≥ <output id="simOut">0.65</output> <input type="range" id="simThreshold" min="0.5" max="0.9" step="0.01" value="0.65"></label>
+      </div>
+      <p id="aiStatus" class="status" role="status"></p>
+      <div id="warnings" class="warnings" role="alert"></div>
+
+      <div id="results" hidden>
+        <div class="kpis" id="kpis"></div>
+        <div class="two">
+          <div class="panel">
+            <h3>Listings <small>(click a row)</small></h3>
+            <div class="table-wrap"><table id="listTable"><thead><tr><th>SKU</th><th>Market</th><th>Score</th><th>Price</th><th>Gaps</th><th>Illustrative upside / mo</th></tr></thead><tbody></tbody></table></div>
+          </div>
+          <div class="panel" id="detail"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Prioritised fix list, all SKUs</h3><div><label class="toggle"><input type="checkbox" id="quickOnly"> Quick wins only (effort 1)</label> <button class="btn small" id="exportFixes">Export CSV</button></div></div>
+          <div class="table-wrap"><table id="fixTable"><thead><tr><th>#</th><th>SKU</th><th>Area</th><th>Action</th><th>Effort</th><th>Est. CVR lift</th><th>Illustrative revenue / mo</th></tr></thead><tbody></tbody></table></div>
+          <p class="note">Model: each component's gap × an assumed maximum relative conversion uplift (e.g. images 8%, keywords 10%), combined multiplicatively and capped at 35%, applied to 30-day units × price. Price tests use assumed elasticities (−1.5 when cutting a premium price, −0.6 when raising towards the peer median). Treat these as a way to rank fixes, not a forecast. Validate with A/B tests where the marketplace offers them.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="alt">
+      <div class="panel-head"><h2>Pricing</h2>
+        <div class="seg" role="group" aria-label="Currency"><button class="on" data-cur="INR">₹ INR</button><button data-cur="AUD">A$ AUD</button></div>
+      </div>
+      <div class="grid3 plans">
+        <div class="card plan"><h3>Starter</h3><p class="price" data-inr="Free" data-aud="Free">Free</p><ul><li>Up to 10 SKUs</li><li>One-off audit + fix list</li><li>CSV export</li></ul><a class="btn ghost" href="#waitlist" data-plan="starter">Get started</a></div>
+        <div class="card plan best"><span class="badge">Most popular</span><h3>Growth</h3><p class="price" data-inr="₹2,499/mo" data-aud="A$59/mo">₹2,499/mo</p><ul><li>Up to 250 SKUs, 3 marketplaces</li><li>Weekly competitor refresh</li><li>Semantic keyword match</li><li>Score-drop alerts</li></ul><a class="btn" href="#waitlist" data-plan="growth">Join waitlist</a></div>
+        <div class="card plan"><h3>Pro / Agency</h3><p class="price" data-inr="₹7,999/mo" data-aud="A$189/mo">₹7,999/mo</p><ul><li>Up to 2,000 SKUs, multi-brand</li><li>Daily refresh + price alerts</li><li>White-label PDF reports</li><li>Team seats</li></ul><a class="btn ghost" href="#waitlist" data-plan="pro">Talk to us</a></div>
+      </div>
+      <p class="note">Concept pricing for a fictional product. GST/GST-AU extra. Annual plans two months free.</p>
+    </section>
+
+    <section id="waitlist" class="waitlist">
+      <h2>Join the waitlist</h2>
+      <p>Early sellers get a free 50-SKU audit at launch. (Demo form: nothing is sent anywhere. Your entry stays in this browser.)</p>
+      <form id="wlForm" novalidate>
+        <label>Name <input name="name" required autocomplete="name"></label>
+        <label>Work email <input name="email" type="email" required autocomplete="email"></label>
+        <label>Main marketplace
+          <select name="marketplace" required><option value="">Choose…</option><option value="amazon_in">Amazon.in</option><option value="flipkart">Flipkart</option><option value="amazon_au">Amazon.com.au</option><option value="multi">Several</option></select></label>
+        <label>Live SKUs
+          <select name="skus" required><option value="">Choose…</option><option>1–10</option><option>11–50</option><option>51–250</option><option>250+</option></select></label>
+        <label>Role
+          <select name="role"><option>Founder</option><option>Marketplace / e-commerce manager</option><option>Agency</option><option>Other</option></select></label>
+        <input type="hidden" name="plan" value="">
+        <button class="btn" type="submit">Request early access</button>
+        <p id="wlMsg" class="status" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p><b>ListingLift is a fictional startup</b>, built by Yash Sarkar as a marketing portfolio project. All listings, competitors, prices and traffic are synthetic. Marketplace thresholds are rules of thumb, not official guidelines. Amazon and Flipkart are trademarks of their owners; no affiliation. Optional AI: <a href="https://huggingface.co/Xenova/all-MiniLM-L6-v2" target="_blank" rel="noopener">Xenova/all-MiniLM-L6-v2</a> (Apache-2.0, ONNX port of <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2" target="_blank" rel="noopener">sentence-transformers/all-MiniLM-L6-v2</a>) via <a href="https://github.com/huggingface/transformers.js" target="_blank" rel="noopener">transformers.js</a>, run on your device. MIT licensed.</p>
+  </footer>
+
+  <aside id="debug" hidden><h4>dataLayer events <small>(?debug=1)</small></h4><ol id="debugList"></ol></aside>
+
+  <script src="lib/listinglift.js"></script>
+  <script src="lib/demo-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

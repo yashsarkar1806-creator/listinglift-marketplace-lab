@@ -1,0 +1,8 @@
+{
+  "name": "listinglift-marketplace-lab",
+  "version": "1.0.0",
+  "description": "Fictional startup concept + live demo: marketplace listing optimiser for D2C sellers on Amazon.in, Flipkart and Amazon.com.au (synthetic data).",
+  "scripts": { "test": "node --test tests/*.test.js", "start": "python3 -m http.server 8080" },
+  "license": "MIT",
+  "private": true
+}
